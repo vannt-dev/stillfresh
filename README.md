@@ -2,6 +2,10 @@
 
 Demo videos recorded from a steps file in your repo, and a check that says when they are out of date.
 
+![A recorded demo: an order is found by name and refunded, with a caption below each step](examples/orders/orders.gif)
+
+That is [this file](examples/orders/demo.json), played and recorded on a GitHub runner.
+
 A demo video goes stale without a sound: a button moves, a label changes, and the video on the
 landing page still shows last spring. stillfresh keeps the demo as a small JSON file. It plays the
 steps in a real Chromium and writes the video, then plays them again to keep one picture per step.
