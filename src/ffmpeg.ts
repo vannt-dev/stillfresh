@@ -60,5 +60,11 @@ export class VideoWriter {
   }
 
   async finish(): Promise<void> { this.#process.stdin!.end(); await this.#done; }
-  abort(): void { this.#process.kill(); }
+
+  /** Asked to stop politely, ffmpeg on Linux first waits for the rest of its input, which never comes. */
+  async abort(): Promise<void> {
+    this.#process.stdin!.destroy();
+    this.#process.kill('SIGKILL');
+    await this.#done.catch(() => {});
+  }
 }
