@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { before, after, describe, test } from 'node:test';
+import { before, after, describe, mock, test } from 'node:test';
 import os from 'node:os';
 import { check, record, videoFile } from '../src/commands.ts';
 import { loadDemo, SetupError } from '../src/demo.ts';
+import { VideoWriter } from '../src/ffmpeg.ts';
 import { StepError } from '../src/player.ts';
 import { noBrowser, writeDemo } from './helpers.ts';
 
@@ -31,9 +32,17 @@ describe('a recorded page', { skip: noBrowser }, () => {
 
   before(async () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'demokeeper-test-'));
+    // A slow machine: the frames of the pointer and the camera take longer than they last in the video,
+    // and the passing message is gone from the page before the video gets to the next step.
+    const add = VideoWriter.prototype.add;
+    const slow = mock.method(VideoWriter.prototype, 'add', async function (this: VideoWriter, jpeg: Buffer) {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      return add.call(this, jpeg);
+    });
     const demo = writeDemo(path.join(root, 'shop'), DEMO, PAGE);
     const { video, seconds, bytes } = await record(demo, '');
     assert.equal(video, videoFile(demo, ''));
+    slow.mock.restore();
     // The holds alone are 2.5 s; the pointer and the typing come on top.
     assert.ok(seconds > 3 && seconds < 8, `${seconds} s`);
     assert.ok(bytes > 5000);
