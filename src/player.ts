@@ -54,7 +54,7 @@ export interface PlayOptions {
  * on every play without a video.
  */
 export async function play(demo: Demo, lang: string, { studio, video, onShot }: PlayOptions): Promise<void> {
-  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'demokeeper-'));
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'stillfresh-'));
   const closing: (() => Promise<unknown>)[] = [() => fs.rm(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {})];
   try {
     const args: string[] = lang ? [`--lang=${lang}`] : [];

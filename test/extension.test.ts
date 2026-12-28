@@ -26,7 +26,7 @@ test('an extension is recorded and checked in each language, and stays as it was
     await record(parsed, lang);
     assert.deepEqual((await check(parsed, lang)).steps.map(({ state }) => state), ['same', 'same', 'same', 'same'], lang);
   }));
-  const picture = (lang: string) => fs.readFileSync(path.join(parsed.dir, '.demokeeper', `camera.${process.platform}.${lang}`, '01-open.png'));
+  const picture = (lang: string) => fs.readFileSync(path.join(parsed.dir, '.stillfresh', `camera.${process.platform}.${lang}`, '01-open.png'));
   assert.ok(!picture('en').equals(picture('vi')), 'the button is in the language of the demo');
   assert.equal(fs.readFileSync(path.join(extension, 'manifest.json'), 'utf8'), manifest);
 });

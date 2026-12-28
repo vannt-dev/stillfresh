@@ -31,7 +31,7 @@ describe('a recorded page', { skip: noBrowser }, () => {
   const same = { open: 'same', buy: 'same', later: 'same', name: 'same' };
 
   before(async () => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'demokeeper-test-'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'stillfresh-test-'));
     // A slow machine: the frames of the pointer and the camera take longer than they last in the video,
     // and the passing message is gone from the page before the video gets to the next step.
     const add = VideoWriter.prototype.add;
@@ -51,7 +51,7 @@ describe('a recorded page', { skip: noBrowser }, () => {
     assert.ok(bytes > 5000);
     assert.equal(fs.readFileSync(video).subarray(0, 4).toString('hex'), '1a45dfa3');
     assert.equal(fs.readFileSync(video.replace('.webm', '.png')).subarray(1, 4).toString(), 'PNG');
-    assert.deepEqual(fs.readdirSync(path.join(root, 'shop')).sort(), ['.demokeeper', 'demo.json', 'page.html', 'shop.png', 'shop.webm']);
+    assert.deepEqual(fs.readdirSync(path.join(root, 'shop')).sort(), ['.stillfresh', 'demo.json', 'page.html', 'shop.png', 'shop.webm']);
   });
   after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 
@@ -88,7 +88,7 @@ describe('a recorded page', { skip: noBrowser }, () => {
       const folder = copy();
       writeDemo(folder, { ...DEMO, steps: DEMO.steps.map((step) => (step.name === 'open' ? { ...step, caption: 'Our shop' } : step)) });
       fs.appendFileSync(path.join(folder, 'shop.webm'), 'x');
-      const note = path.join(folder, '.demokeeper', `shop.${process.platform}`, 'recording.json');
+      const note = path.join(folder, '.stillfresh', `shop.${process.platform}`, 'recording.json');
       const recording = JSON.parse(fs.readFileSync(note, 'utf8'));
       fs.writeFileSync(note, JSON.stringify({ ...recording, ci: !recording.ci }));
       const result = await states(folder);
@@ -105,7 +105,7 @@ describe('a recorded page', { skip: noBrowser }, () => {
     });
 
     test('a recording from another system is refused, not compared', async () => {
-      const folder = copy(), store = path.join(folder, '.demokeeper');
+      const folder = copy(), store = path.join(folder, '.stillfresh');
       const other = process.platform === 'linux' ? 'win32' : 'linux';
       fs.renameSync(path.join(store, `shop.${process.platform}`), path.join(store, `shop.${other}`));
       await assert.rejects(states(folder), (error) => error instanceof SetupError && error.message.includes(`recorded on ${other}`));

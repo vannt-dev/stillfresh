@@ -16,7 +16,7 @@ export interface CheckResult { lang: string; upToDate: boolean; notes: string[];
 export const STEADY = 'Mask what changes by itself, or give the step before it a longer hold';
 const inCi = Boolean(process.env.CI);
 const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex');
-const store = (demo: Demo) => path.join(demo.dir, '.demokeeper');
+const store = (demo: Demo) => path.join(demo.dir, '.stillfresh');
 const folderName = (demo: Demo, lang: string, platform: string = process.platform) => [demo.name, platform, lang].filter(Boolean).join('.');
 const pictureName = (index: number, step: string) => `${String(index + 1).padStart(2, '0')}-${step.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
 export const videoFile = (demo: Demo, lang: string) => path.join(demo.dir, `${[demo.name, lang].filter(Boolean).join('.')}.webm`);
@@ -79,7 +79,7 @@ async function openRecording(demo: Demo, lang: string): Promise<{ folder: string
     const others = await recordings(demo, lang);
     throw new SetupError(others.length
       ? `${demo.name}${lang && ` (${lang})`} was recorded on ${others.join(' and ')}, and this is ${process.platform}: systems draw text differently, so check it where it was recorded, or record it here`
-      : `${demo.name}${lang && ` (${lang})`} has not been recorded yet; run "demokeeper record"`);
+      : `${demo.name}${lang && ` (${lang})`} has not been recorded yet; run "stillfresh record"`);
   }
   return { folder, recording: JSON.parse(await fs.readFile(path.join(folder, 'recording.json'), 'utf8')) };
 }

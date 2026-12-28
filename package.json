@@ -1,14 +1,14 @@
 {
-  "name": "@vannt-dev/demokeeper",
+  "name": "@vannt-dev/stillfresh",
   "version": "0.0.0",
   "description": "Demo videos recorded from a steps file in your repo, and a check that says when they are out of date",
   "license": "MIT",
   "author": "Van Nguyen (https://github.com/vannt-dev)",
-  "repository": { "type": "git", "url": "git+https://github.com/vannt-dev/demokeeper.git" },
-  "bugs": { "url": "https://github.com/vannt-dev/demokeeper/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/vannt-dev/stillfresh.git" },
+  "bugs": { "url": "https://github.com/vannt-dev/stillfresh/issues" },
   "keywords": ["demo", "video", "screen-recording", "chrome-extension", "playwright", "visual-regression", "cli"],
   "type": "module",
-  "bin": { "demokeeper": "dist/bin/demokeeper.js" },
+  "bin": { "stillfresh": "dist/bin/stillfresh.js" },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "prepare": "npm run build",

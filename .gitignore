@@ -1,9 +1,9 @@
 node_modules/
 
-# What demokeeper writes when the example is tried here
+# What stillfresh writes when the example is tried here
 examples/**/*.webm
 examples/**/*.png
-.demokeeper/
+.stillfresh/
 
 # repokeeper:start gitignore
 ## Node (github/gitignore)
