@@ -35,7 +35,7 @@ describe('a recorded page', { skip: noBrowser }, () => {
     // A slow machine: the frames of the pointer and the camera take longer than they last in the video,
     // and the passing message is gone from the page before the video gets to the next step.
     const add = VideoWriter.prototype.add;
-    let last = Buffer.alloc(0);
+    let last: Buffer = Buffer.alloc(0);
     const slow = mock.method(VideoWriter.prototype, 'add', async function (this: VideoWriter, jpeg: Buffer) {
       if (!jpeg.equals(last)) await new Promise((resolve) => setTimeout(resolve, 150));
       last = jpeg;
