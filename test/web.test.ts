@@ -12,11 +12,11 @@ import { noBrowser, writeDemo } from './helpers.ts';
 const PAGE = `<!doctype html><style>body{font:20px sans-serif;background:#fff}button{background:#2563eb;color:#fff}#note{color:#555}</style>
 <h1>Shop</h1><button id="buy">Buy</button><p id="note" hidden>Bought</p><input id="name"><time id="clock"></time>
 <script>clock.textContent = performance.timeOrigin + performance.now();
-buy.onclick = () => { note.hidden = false; setTimeout(() => { note.hidden = true; }, 1500); };</script>`;
+buy.onclick = () => { note.hidden = false; setTimeout(() => { note.hidden = true; }, 3000); };</script>`;
 const DEMO = { name: 'shop', page: 'page.html', viewport: { width: 640, height: 360 }, size: { width: 640, height: 360 }, mask: ['#clock'], steps: [
   { name: 'open', caption: 'The shop', hold: 0.2 },
   { name: 'buy', click: '#buy', waitFor: '#note', zoom: 1.5, zoomOn: '#note', caption: 'Buy it', hold: 0.3 },
-  { name: 'later', hold: 1.8 },
+  { name: 'later', hold: 2.5 },
   { name: 'name', click: '#name', type: 'Kim', press: 'Tab', caption: 'Say who you are', hold: 0.2 },
 ] };
 
@@ -35,16 +35,19 @@ describe('a recorded page', { skip: noBrowser }, () => {
     // A slow machine: the frames of the pointer and the camera take longer than they last in the video,
     // and the passing message is gone from the page before the video gets to the next step.
     const add = VideoWriter.prototype.add;
+    let last = Buffer.alloc(0);
     const slow = mock.method(VideoWriter.prototype, 'add', async function (this: VideoWriter, jpeg: Buffer) {
-      await new Promise((resolve) => setTimeout(resolve, 60));
+      if (!jpeg.equals(last)) await new Promise((resolve) => setTimeout(resolve, 150));
+      last = jpeg;
       return add.call(this, jpeg);
     });
     const demo = writeDemo(path.join(root, 'shop'), DEMO, PAGE);
-    const { video, seconds, bytes } = await record(demo, '');
+    const { video, seconds, bytes, unsteady } = await record(demo, '');
     assert.equal(video, videoFile(demo, ''));
     slow.mock.restore();
-    // The holds alone are 2.5 s; the pointer and the typing come on top.
-    assert.ok(seconds > 3 && seconds < 8, `${seconds} s`);
+    // The holds alone are 3.2 s; the pointer and the typing come on top.
+    assert.ok(seconds > 3.5 && seconds < 8, `${seconds} s`);
+    assert.deepEqual(unsteady, []);
     assert.ok(bytes > 5000);
     assert.equal(fs.readFileSync(video).subarray(0, 4).toString('hex'), '1a45dfa3');
     assert.equal(fs.readFileSync(video.replace('.webm', '.png')).subarray(1, 4).toString(), 'PNG');
@@ -52,7 +55,7 @@ describe('a recorded page', { skip: noBrowser }, () => {
   });
   after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 
-  describe('is checked', { concurrency: 3 }, () => {
+  describe('is checked', { concurrency: 2 }, () => {
     test('an unchanged page is up to date, clock and passing message included', async () => {
       const result = await states(copy());
       assert.deepEqual([result.upToDate, result.states, result.notes], [true, same, []]);
