@@ -4,8 +4,9 @@ Demo videos recorded from a steps file in your repo, and a check that says when 
 
 A demo video goes stale without a sound: a button moves, a label changes, and the video on the
 landing page still shows last spring. demokeeper keeps the demo as a small JSON file. It plays the
-steps in a real Chromium, writes the video, and keeps one picture per step. Later the check plays
-the same steps again, compares the pictures, and names the steps that look different:
+steps in a real Chromium and writes the video, then plays them once more to keep one picture per
+step. Later the check plays the same steps again, compares the pictures, and names the steps that
+look different:
 
 ```text
 region-snap (en)
@@ -102,6 +103,8 @@ record there too, for example in a workflow you start by hand that uploads the d
 
 - The video is WebM (VP9). A page can play it in a `<video>` element. A README on GitHub cannot, so
   link its poster to the page that does.
+- The page runs in real time while its frames are taken. On a slow machine a message that goes away
+  by itself is therefore seen for a shorter time in the video.
 - During `hold` the video shows a still frame, so an animation on the page does not play there.
 - The check compares pictures, not videos: it does not see a change between two steps.
 - Colours may be 12 of 255 off per channel before a pixel counts as different.

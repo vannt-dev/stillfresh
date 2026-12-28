@@ -49,8 +49,9 @@ export interface PlayOptions {
 }
 
 /**
- * Plays the steps. A recording and a check take the same time over each step, so that a page which
- * changes by itself (a message that goes away after two seconds) is met in the same state by both.
+ * Plays the steps in real time: a glide and a hold take as long as they take in the video, so that a
+ * page which changes by itself (a message that goes away after two seconds) is met in the same state
+ * on every play without a video.
  */
 export async function play(demo: Demo, lang: string, { studio, video, onShot }: PlayOptions): Promise<void> {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'demokeeper-'));

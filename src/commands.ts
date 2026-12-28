@@ -35,13 +35,16 @@ export async function record(demo: Demo, lang: string): Promise<{ video: string;
     const studio = await Studio.open(browser, demo.size, demo.viewport, demo.steps.some((step) => step.caption));
     const cover = demo.steps.find((step) => step.poster) ?? demo.steps.at(-1);
     let picture: Buffer | undefined;
+    await play(demo, lang, { studio, video, onShot: async (shot) => { if (shot.step === cover) picture = await shot.poster(); } });
+    await video.finish();
+    // The pictures come from a second play, without a video, which is what a check does. Taking the
+    // frames of a video slows the steps down, on a slow machine by seconds, and a message that goes
+    // away by itself would be gone in the pictures and still there in every check.
     const masked: Record<string, Box[]> = {};
-    await play(demo, lang, { studio, video, onShot: async (shot) => {
+    await play(demo, lang, { onShot: async (shot) => {
       await fs.writeFile(path.join(fresh, pictureName(shot.index, shot.step.name)), shot.png);
       if (shot.masked.length) masked[shot.step.name] = shot.masked;
-      if (shot.step === cover) picture = await shot.poster();
     } });
-    await video.finish();
     const bytes = await fs.readFile(partial);
     const note: Recording = { steps: demo.hash, video: path.basename(file), sha256: sha256(bytes), browser: browser.version(), masked };
     await fs.writeFile(path.join(fresh, 'recording.json'), `${JSON.stringify(note, null, 2)}\n`);
