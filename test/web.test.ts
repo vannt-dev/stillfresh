@@ -88,9 +88,12 @@ describe('a recorded page', { skip: noBrowser }, () => {
       const folder = copy();
       writeDemo(folder, { ...DEMO, steps: DEMO.steps.map((step) => (step.name === 'open' ? { ...step, caption: 'Our shop' } : step)) });
       fs.appendFileSync(path.join(folder, 'shop.webm'), 'x');
+      const note = path.join(folder, '.demokeeper', `shop.${process.platform}`, 'recording.json');
+      const recording = JSON.parse(fs.readFileSync(note, 'utf8'));
+      fs.writeFileSync(note, JSON.stringify({ ...recording, ci: !recording.ci }));
       const result = await states(folder);
       assert.deepEqual([result.upToDate, result.states], [false, same]);
-      assert.match(result.notes.join('\n'), /demo\.json was edited after the recording[^]*shop\.webm is not the video/);
+      assert.match(result.notes.join('\n'), /demo\.json was edited after the recording[^]*shop\.webm is not the video[^]*record it where it is checked/);
     });
 
     test('a video kept elsewhere is noted and does not fail the check', async () => {
