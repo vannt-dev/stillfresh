@@ -48,18 +48,16 @@ describe('another format', { skip: noBrowser }, () => {
       video.src = `data:video/mp4;base64,${data}`;
       await new Promise((resolve, reject) => { video.onloadeddata = resolve; video.onerror = () => reject(new Error(video.error!.message)); });
       const at = async (time: number) => {
-        const seeked = new Promise((resolve) => { video.onseeked = resolve; });
+        // "seeked" can come while the picture from before is still the one that is drawn.
+        const shown = new Promise<void>((resolve) => {
+          const next = () => video.requestVideoFrameCallback((_now, { mediaTime }) => (Math.abs(mediaTime - time) < 0.05 ? resolve() : next()));
+          next();
+        });
         video.currentTime = time;
-        await seeked;
+        await shown;
         const g = new OffscreenCanvas(video.videoWidth, video.videoHeight).getContext('2d')!;
-        // Nothing is drawn, which leaves the canvas transparent, until the picture is ready.
-        for (let tries = 0; tries < 100; tries++) {
-          g.drawImage(video, 0, 0);
-          const [red, green, blue, alpha] = g.getImageData(300, 200, 1, 1).data as unknown as [number, number, number, number];
-          if (alpha) return [red, green, blue];
-          await new Promise((resolve) => setTimeout(resolve, 50));
-        }
-        throw new Error(`no picture at ${time} s`);
+        g.drawImage(video, 0, 0);
+        return [...g.getImageData(300, 200, 1, 1).data.slice(0, 3)];
       };
       return { size: [video.videoWidth, video.videoHeight], duration: video.duration, first: await at(0.5), last: await at(2.5) };
     }, file.toString('base64'));

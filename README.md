@@ -111,6 +111,9 @@ the pull request. It does not open one itself, because GitHub runs no checks on 
 workflow opens. The job that runs the code of your repo cannot write to it; the one that pushes only
 applies the recorded files.
 
+An Ubuntu runner has few fonts. If symbols of your page come out as empty boxes in the video, change
+`runs-on` to `windows-2025`; the rest of the workflow works there too.
+
 Record the video where it is checked, so also the first one: the workflow does both on one system.
 Computers draw the same page a little differently, even with the same system. This is what the
 example of this repo gave on 28 December 2026:
