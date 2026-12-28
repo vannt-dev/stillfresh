@@ -1,9 +1,7 @@
 node_modules/
 
-# What stillfresh writes when the example is tried here
-examples/**/*.webm
-examples/**/*.png
-.stillfresh/
+# What a check writes; the recording of the example is made by the workflow "demo video"
+.stillfresh/changed/
 
 # repokeeper:start gitignore
 ## Node (github/gitignore)

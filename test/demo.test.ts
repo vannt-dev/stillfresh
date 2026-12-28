@@ -35,6 +35,7 @@ test('says what is wrong with a demo file', () => {
   refuses({ ...base, url: 'http://localhost:3000' }, /either "page".*or "url"/);
   refuses({ name: 'd', url: 'file:///etc/passwd', steps: base.steps }, /must start with http/);
   refuses({ ...base, viewport: { width: 1281, height: 720 } }, /even whole numbers/);
+  refuses({ ...base, also: ['avi'] }, /"also" must be a list with "mp4" or "gif"/);
   refuses({ ...base, steps: [] }, /at least one step/);
   refuses({ ...base, steps: [{ click: '#a' }] }, /step 1 needs a "name"/);
   refuses({ ...base, steps: [{ name: 'a' }, { name: 'a' }] }, /two steps are called "a"/);

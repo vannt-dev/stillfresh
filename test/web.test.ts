@@ -13,7 +13,7 @@ const PAGE = `<!doctype html><style>body{font:20px sans-serif;background:#fff}bu
 <h1>Shop</h1><button id="buy">Buy</button><p id="note" hidden>Bought</p><input id="name"><time id="clock"></time>
 <script>clock.textContent = performance.timeOrigin + performance.now();
 buy.onclick = () => { note.hidden = false; setTimeout(() => { note.hidden = true; }, 3000); };</script>`;
-const DEMO = { name: 'shop', page: 'page.html', viewport: { width: 640, height: 360 }, size: { width: 640, height: 360 }, mask: ['#clock'], steps: [
+const DEMO = { name: 'shop', page: 'page.html', also: ['gif', 'mp4'], viewport: { width: 640, height: 360 }, size: { width: 640, height: 360 }, mask: ['#clock'], steps: [
   { name: 'open', caption: 'The shop', hold: 0.2 },
   { name: 'buy', click: '#buy', waitFor: '#note', zoom: 1.5, zoomOn: '#note', caption: 'Buy it', hold: 0.3 },
   { name: 'later', hold: 2.5 },
@@ -42,16 +42,17 @@ describe('a recorded page', { skip: noBrowser }, () => {
       return add.call(this, jpeg);
     });
     const demo = writeDemo(path.join(root, 'shop'), DEMO, PAGE);
-    const { video, seconds, bytes, unsteady } = await record(demo, '');
-    assert.equal(video, videoFile(demo, ''));
+    const { files, seconds, unsteady } = await record(demo, '');
+    const video = videoFile(demo, '');
+    assert.deepEqual(files.map(({ file }) => file), [video, video.replace('webm', 'gif'), video.replace('webm', 'mp4')]);
     slow.mock.restore();
     // The holds alone are 3.2 s; the pointer and the typing come on top.
     assert.ok(seconds > 3.5 && seconds < 8, `${seconds} s`);
     assert.deepEqual(unsteady, []);
-    assert.ok(bytes > 5000);
+    for (const { file, bytes } of files) assert.ok(bytes > 5000 && fs.statSync(file).size === bytes, file);
     assert.equal(fs.readFileSync(video).subarray(0, 4).toString('hex'), '1a45dfa3');
     assert.equal(fs.readFileSync(video.replace('.webm', '.png')).subarray(1, 4).toString(), 'PNG');
-    assert.deepEqual(fs.readdirSync(path.join(root, 'shop')).sort(), ['.stillfresh', 'demo.json', 'page.html', 'shop.png', 'shop.webm']);
+    assert.deepEqual(fs.readdirSync(path.join(root, 'shop')).sort(), ['.stillfresh', 'demo.json', 'page.html', 'shop.gif', 'shop.mp4', 'shop.png', 'shop.webm']);
   });
   after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
 
@@ -87,21 +88,21 @@ describe('a recorded page', { skip: noBrowser }, () => {
     test('edited steps and a swapped video are out of date even when the page looks the same', async () => {
       const folder = copy();
       writeDemo(folder, { ...DEMO, steps: DEMO.steps.map((step) => (step.name === 'open' ? { ...step, caption: 'Our shop' } : step)) });
-      fs.appendFileSync(path.join(folder, 'shop.webm'), 'x');
+      for (const file of ['shop.webm', 'shop.gif']) fs.appendFileSync(path.join(folder, file), 'x');
       const note = path.join(folder, '.stillfresh', `shop.${process.platform}`, 'recording.json');
       const recording = JSON.parse(fs.readFileSync(note, 'utf8'));
       fs.writeFileSync(note, JSON.stringify({ ...recording, ci: !recording.ci }));
       const result = await states(folder);
       assert.deepEqual([result.upToDate, result.states], [false, same]);
-      assert.match(result.notes.join('\n'), /demo\.json was edited after the recording[^]*shop\.webm is not the video[^]*record it where it is checked/);
+      assert.match(result.notes.join('\n'), /demo\.json was edited after the recording[^]*shop\.webm is not the video[^]*shop\.gif is not the video[^]*record it where it is checked/);
     });
 
     test('a video kept elsewhere is noted and does not fail the check', async () => {
       const folder = copy();
-      fs.rmSync(path.join(folder, 'shop.webm'));
+      for (const file of ['shop.webm', 'shop.mp4']) fs.rmSync(path.join(folder, file));
       const result = await states(folder);
       assert.equal(result.upToDate, true);
-      assert.match(result.notes.join('\n'), /shop\.webm is not here/);
+      assert.match(result.notes.join('\n'), /shop\.webm is not here[^]*shop\.mp4 is not here/);
     });
 
     test('a recording from another system is refused, not compared', async () => {
