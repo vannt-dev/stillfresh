@@ -1,0 +1,30 @@
+{
+  "name": "@vannt-dev/demokeeper",
+  "version": "0.0.0",
+  "description": "Demo videos recorded from a steps file in your repo, and a check that says when they are out of date",
+  "license": "MIT",
+  "author": "Van Nguyen (https://github.com/vannt-dev)",
+  "repository": { "type": "git", "url": "git+https://github.com/vannt-dev/demokeeper.git" },
+  "bugs": { "url": "https://github.com/vannt-dev/demokeeper/issues" },
+  "keywords": ["demo", "video", "screen-recording", "chrome-extension", "playwright", "visual-regression", "cli"],
+  "type": "module",
+  "bin": { "demokeeper": "dist/bin/demokeeper.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "browsers": "playwright-core install --no-shell chromium ffmpeg",
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "playwright-core": "^1.66.1" },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.3",
+    "@commitlint/config-conventional": "^21.2.3",
+    "@types/node": "^22.20.5",
+    "lefthook": "^2.2.1",
+    "typescript": "^7.0.2"
+  },
+  "files": ["dist", "examples"],
+  "publishConfig": { "access": "public" }
+}

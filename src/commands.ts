@@ -1,0 +1,100 @@
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { SetupError, type Demo } from './demo.ts';
+import { VideoWriter } from './ffmpeg.ts';
+import { FPS, launchBrowser, play, StepError } from './player.ts';
+import { compare, Studio, type Box, type Difference } from './studio.ts';
+
+/** Written next to the pictures of a recording. */
+interface Recording { steps: string; video: string; sha256: string; browser: string; masked?: Record<string, Box[]> }
+export interface StepResult { step: string; state: 'same' | 'changed' | 'broken'; difference?: Difference; picture?: string; reason?: string }
+export interface CheckResult { lang: string; upToDate: boolean; notes: string[]; steps: StepResult[] }
+
+const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex');
+const store = (demo: Demo) => path.join(demo.dir, '.demokeeper');
+const folderName = (demo: Demo, lang: string, platform: string = process.platform) => [demo.name, platform, lang].filter(Boolean).join('.');
+const pictureName = (index: number, step: string) => `${String(index + 1).padStart(2, '0')}-${step.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
+export const videoFile = (demo: Demo, lang: string) => path.join(demo.dir, `${[demo.name, lang].filter(Boolean).join('.')}.webm`);
+
+async function recordings(demo: Demo, lang: string): Promise<string[]> {
+  const names = await fs.readdir(store(demo)).catch(() => [] as string[]);
+  return ['win32', 'darwin', 'linux'].filter((platform) => names.includes(folderName(demo, lang, platform)));
+}
+
+export async function record(demo: Demo, lang: string): Promise<{ video: string; seconds: number; bytes: number }> {
+  const file = videoFile(demo, lang), poster = file.replace(/webm$/, 'png');
+  const target = path.join(store(demo), folderName(demo, lang)), fresh = `${target}.new`;
+  const partial = file.replace(/webm$/, 'new.webm');
+  await fs.rm(fresh, { recursive: true, force: true });
+  await fs.mkdir(fresh, { recursive: true });
+  const browser = await launchBrowser();
+  const video = new VideoWriter(partial, FPS);
+  try {
+    const studio = await Studio.open(browser, demo.size, demo.viewport, demo.steps.some((step) => step.caption));
+    const cover = demo.steps.find((step) => step.poster) ?? demo.steps.at(-1);
+    let picture: Buffer | undefined;
+    const masked: Record<string, Box[]> = {};
+    await play(demo, lang, { studio, video, onShot: async (shot) => {
+      await fs.writeFile(path.join(fresh, pictureName(shot.index, shot.step.name)), shot.png);
+      if (shot.masked.length) masked[shot.step.name] = shot.masked;
+      if (shot.step === cover) picture = await shot.poster();
+    } });
+    await video.finish();
+    const bytes = await fs.readFile(partial);
+    const note: Recording = { steps: demo.hash, video: path.basename(file), sha256: sha256(bytes), browser: browser.version(), masked };
+    await fs.writeFile(path.join(fresh, 'recording.json'), `${JSON.stringify(note, null, 2)}\n`);
+    // Pictures taken on another system belong to the video that is replaced here.
+    for (const platform of await recordings(demo, lang)) await fs.rm(path.join(store(demo), folderName(demo, lang, platform)), { recursive: true });
+    await fs.rename(fresh, target);
+    await fs.rename(partial, file);
+    await fs.writeFile(poster, picture!);
+    return { video: file, seconds: video.frames / FPS, bytes: bytes.length };
+  } catch (error) {
+    video.abort();
+    await fs.rm(fresh, { recursive: true, force: true });
+    await fs.rm(partial, { force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
+    throw error;
+  } finally { await browser.close(); }
+}
+
+export async function check(demo: Demo, lang: string): Promise<CheckResult> {
+  const folder = path.join(store(demo), folderName(demo, lang));
+  if (!existsSync(path.join(folder, 'recording.json'))) {
+    const others = await recordings(demo, lang);
+    throw new SetupError(others.length
+      ? `${demo.name}${lang && ` (${lang})`} was recorded on ${others.join(' and ')}, and this is ${process.platform}: systems draw text differently, so check it where it was recorded, or record it here`
+      : `${demo.name}${lang && ` (${lang})`} has not been recorded yet; run "demokeeper record"`);
+  }
+  const recording = JSON.parse(await fs.readFile(path.join(folder, 'recording.json'), 'utf8')) as Recording;
+  const changed = path.join(store(demo), 'changed', folderName(demo, lang));
+  await fs.rm(changed, { recursive: true, force: true });
+  const result: CheckResult = { lang, upToDate: true, notes: [], steps: [] };
+  const outdated = (note: string) => { result.upToDate = false; result.notes.push(note); };
+  if (recording.steps !== demo.hash) outdated(`${path.basename(demo.file)} was edited after the recording`);
+  const video = await fs.readFile(path.join(demo.dir, recording.video)).catch(() => null);
+  if (!video) result.notes.push(`${recording.video} is not here, so only the page was checked`);
+  else if (sha256(video) !== recording.sha256) outdated(`${recording.video} is not the video that was recorded with these pictures`);
+
+  const browser = await launchBrowser();
+  try {
+    if (browser.version() !== recording.browser) result.notes.push(`recorded with Chromium ${recording.browser}, checked with ${browser.version()}: a difference may come from that`);
+    const page = await browser.newPage();
+    await play(demo, lang, { onShot: async ({ step, index, png, masked }) => {
+      const name = pictureName(index, step.name);
+      const before = await fs.readFile(path.join(folder, name)).catch(() => null);
+      const difference = before ? await compare(page, before, png, [...masked, ...(recording.masked?.[step.name] ?? [])]) : undefined;
+      if (difference && !difference.pixels) { result.steps.push({ step: step.name, state: 'same' }); return; }
+      await fs.mkdir(changed, { recursive: true });
+      const picture = path.join(changed, name);
+      await fs.writeFile(picture, png);
+      result.steps.push({ step: step.name, state: 'changed', picture, ...(difference ? { difference } : { reason: 'not in the recording' }) });
+    } });
+  } catch (error) {
+    if (!(error instanceof StepError)) throw error;
+    result.steps.push({ step: error.step.name, state: 'broken', reason: error.message });
+  } finally { await browser.close(); }
+  if (result.steps.some((step) => step.state !== 'same')) result.upToDate = false;
+  return result;
+}
