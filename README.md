@@ -28,15 +28,15 @@ Not on npm yet. From a clone of this repo, with Node 22.18 or later:
 
 ```bash
 npm ci
-npm run browsers        # Chromium and a small ffmpeg, in Playwright's own folder
 npm link                # puts "stillfresh" on the PATH
+stillfresh browsers     # Chromium and a small ffmpeg, in Playwright's own folder
 ```
 
 Then, in your project:
 
 ```bash
 stillfresh init         # writes demo/demo.json and demo/page.html: a demo that works, to change
-stillfresh record       # writes demo/orders.webm and its poster demo/orders.png
+stillfresh record       # writes demo/orders.webm, demo/orders.gif and the poster demo/orders.png
 stillfresh check        # 0: up to date, 1: out of date, 2: cannot tell
 ```
 
@@ -64,6 +64,7 @@ Commit the demo folder, `.stillfresh` included; those are the pictures the check
 | `url` | Instead of `page`: an app that is already running, such as `http://localhost:3000` |
 | `extension` | The folder of a built, unpacked extension |
 | `viewport`, `size` | Size of the page and of the video; both 1280x720 unless you say otherwise |
+| `also` | Formats to write next to the WebM file: `["mp4", "gif"]`, or one of them |
 | `mask` | Selectors of parts that differ on every run, such as a clock |
 
 A step does these things in this order, each only when it is given:
@@ -82,6 +83,11 @@ A step does these things in this order, each only when it is given:
 | `poster` | Takes the poster at this step; otherwise at the last one |
 | `hold` | Seconds to stay; 1.5 unless you say otherwise |
 
+All formats come from the same play. The MP4 is H.264 at the size of the video, for places that do
+not take WebM. The GIF has ten pictures a second and is at most 800 wide, and a README on GitHub shows
+it in place; the one of the example is about 300 KB for 12 seconds. The browser writes both, so no
+other program has to be installed.
+
 Selectors are [Playwright's](https://playwright.dev/docs/other-locators). A demo file can run
 JavaScript in the browser it plays in, so treat it like any other script of the repo.
 
@@ -94,9 +100,18 @@ to click first is therefore not tested by a demo.
 
 ## Checking in CI
 
-Record the video where it is checked. To check it on GitHub's runners, record it there too, in a
-workflow you start by hand that uploads the demo folder, and commit that folder.
+```bash
+stillfresh workflow     # writes .github/workflows/demo-video.yml
+```
 
+The workflow plays the demo on every pull request and fails when the video is out of date; the
+pictures of the steps that changed are kept with the run. Start it by hand (Actions, demo video, Run
+workflow) and it records the video again, pushes it to a branch, and gives you the link that opens
+the pull request. It does not open one itself, because GitHub runs no checks on a pull request that a
+workflow opens. The job that runs the code of your repo cannot write to it; the one that pushes only
+applies the recorded files.
+
+Record the video where it is checked, so also the first one: the workflow does both on one system.
 Computers draw the same page a little differently, even with the same system. This is what the
 example of this repo gave on 28 December 2026:
 
@@ -110,8 +125,7 @@ On another operating system the check does not compare at all; it stops with exi
 
 ## Good to know
 
-- The video is WebM (VP9). A page can play it in a `<video>` element. A README on GitHub cannot, so
-  link its poster to the page that does.
+- The WebM file is VP9, which a page plays in a `<video>` element. In a README on GitHub, use the GIF.
 - The page runs in real time while its frames are taken. On a slow machine a message that goes away
   by itself is therefore seen for a shorter time in the video.
 - A page that changes by itself can look different from one play to the next. The check plays the steps
