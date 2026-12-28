@@ -9,11 +9,12 @@ import { FPS, launchBrowser, play, StepError } from './player.ts';
 import { compare, Studio, type Box, type Difference } from './studio.ts';
 
 /** Written next to the pictures of a recording. */
-interface Recording { steps: string; video: string; sha256: string; browser: string; masked?: Record<string, Box[]> }
+interface Recording { steps: string; video: string; sha256: string; browser: string; ci?: boolean; masked?: Record<string, Box[]> }
 export interface StepResult { step: string; state: 'same' | 'changed' | 'broken'; difference?: Difference; picture?: string; reason?: string }
 export interface CheckResult { lang: string; upToDate: boolean; notes: string[]; steps: StepResult[] }
 
 export const STEADY = 'Mask what changes by itself, or give the step before it a longer hold';
+const inCi = Boolean(process.env.CI);
 const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex');
 const store = (demo: Demo) => path.join(demo.dir, '.demokeeper');
 const folderName = (demo: Demo, lang: string, platform: string = process.platform) => [demo.name, platform, lang].filter(Boolean).join('.');
@@ -49,7 +50,7 @@ export async function record(demo: Demo, lang: string): Promise<{ video: string;
       if (shot.masked.length) masked[shot.step.name] = shot.masked;
     } });
     const bytes = await fs.readFile(partial);
-    const note: Recording = { steps: demo.hash, video: path.basename(file), sha256: sha256(bytes), browser: browser.version(), masked };
+    const note: Recording = { steps: demo.hash, video: path.basename(file), sha256: sha256(bytes), browser: browser.version(), ci: inCi, masked };
     await fs.writeFile(path.join(fresh, 'recording.json'), `${JSON.stringify(note, null, 2)}\n`);
     // Pictures taken on another system belong to the video that is replaced here.
     for (const platform of await recordings(demo, lang)) await fs.rm(path.join(store(demo), folderName(demo, lang, platform)), { recursive: true });
@@ -96,6 +97,10 @@ export async function check(demo: Demo, lang: string): Promise<CheckResult> {
   let plays: Found[][];
   try {
     if (browser.version() !== recording.browser) result.notes.push(`recorded with Chromium ${recording.browser}, checked with ${browser.version()}: a difference may come from that`);
+    if (recording.ci !== undefined && recording.ci !== inCi) {
+      const [there, here] = inCi ? ['on a computer', 'in CI'] : ['in CI', 'on a computer'];
+      result.notes.push(`recorded ${there}, checked ${here}: these draw a page a little differently, so record it where it is checked`);
+    }
     const page = await browser.newPage();
     plays = [await compareSteps(demo, lang, folder, recording, page)];
     // A slow moment of the machine can change a step once. What really changed is there again.

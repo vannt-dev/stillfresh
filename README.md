@@ -94,9 +94,19 @@ to click first is therefore not tested by a demo.
 
 ## Checking in CI
 
-Systems draw text differently, so a video is checked on the kind of system it was recorded on; on
-another one the check stops with exit code 2 and says so. To check on GitHub's Ubuntu runners,
-record there too, for example in a workflow you start by hand that uploads the demo folder.
+Record the video where it is checked. To check it on GitHub's runners, record it there too, in a
+workflow you start by hand that uploads the demo folder, and commit that folder.
+
+Computers draw the same page a little differently, even with the same system. This is what the
+example of this repo gave on 28 December 2026:
+
+| Recorded on | Checked on | Result |
+| --- | --- | --- |
+| a GitHub Ubuntu runner | two other Ubuntu runners | up to date, both |
+| a GitHub Windows runner | two other Windows runners | up to date, both |
+| a Windows 11 laptop | a GitHub Windows runner | 4 of 5 steps reported, 0.01% of the picture each |
+
+On another operating system the check does not compare at all; it stops with exit code 2.
 
 ## Good to know
 
