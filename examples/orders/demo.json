@@ -1,6 +1,7 @@
 {
   "name": "orders",
   "page": "page.html",
+  "also": ["gif"],
   "steps": [
     { "name": "orders", "caption": "Every order on one page", "hold": 1.6 },
     { "name": "search", "click": "#search", "type": "jamie", "caption": "Type a name to find one", "hold": 1.2 },

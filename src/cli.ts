@@ -1,17 +1,21 @@
 import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { check, record, STEADY, type CheckResult } from './commands.ts';
 import { loadDemo, SetupError, type Demo } from './demo.ts';
+import { installBrowsers } from './ffmpeg.ts';
+import { packageFolder, version } from './package.ts';
 import { StepError } from './player.ts';
+import { writeWorkflow } from './workflow.ts';
 
 const HELP = `stillfresh: demo videos from a steps file, and a check that says when they are out of date
 
+  stillfresh browsers              download the browser it plays in (once for each version)
   stillfresh init [folder]         write a first demo (page and steps) to change; default: demo
   stillfresh record [demo.json]    play the steps, write the video, its poster and the pictures of the steps
   stillfresh check [demo.json]     play the steps again and compare; no video is written
+  stillfresh workflow [demo.json]  write a GitHub workflow that records and checks the video there
 
   --lang LANG    one caption language instead of all
   --json         check: print the result as JSON
@@ -39,19 +43,26 @@ export async function main(argv: string[]): Promise<number> {
       lang: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
     } });
     const [command, target, ...extra] = positionals;
-    if (values.version) { console.log(await version()); return 0; }
+    if (values.version) { console.log(version()); return 0; }
     if (values.help || !command) { console.log(HELP); return values.help ? 0 : 2; }
     if (extra.length) throw new SetupError(`one demo at a time; not expected: ${extra.join(' ')}`);
     if (command === 'init') return await init(target ?? 'demo');
-    if (command !== 'record' && command !== 'check') throw new SetupError(`unknown command "${command}"; see stillfresh --help`);
+    if (command === 'browsers') return installBrowsers() ? 0 : 2;
+    if (!['record', 'check', 'workflow'].includes(command)) throw new SetupError(`unknown command "${command}"; see stillfresh --help`);
 
     const demo = loadDemo(target ?? path.join('demo', 'demo.json'));
+    if (command === 'workflow') {
+      console.log(`Wrote ${relative(await writeWorkflow(demo))}. Commit it, then on GitHub: Actions, demo video, Run workflow`);
+      return 0;
+    }
     if (values.lang !== undefined && !demo.langs.includes(values.lang)) throw new SetupError(`no captions in "${values.lang}"; the demo has: ${demo.langs.join(', ') || 'one language'}`);
     const langs = values.lang === undefined ? demo.langs : [values.lang];
     if (command === 'record') {
       for (const lang of langs) {
-        const { video, seconds, bytes, unsteady } = await record(demo, lang);
-        console.log(`${relative(video)}: ${seconds.toFixed(1)} s, ${Math.round(bytes / 1024)} KB, ${demo.steps.length} steps`);
+        const { files, seconds, unsteady } = await record(demo, lang);
+        for (const [i, { file, bytes }] of files.entries()) {
+          console.log(`${relative(file)}: ${i ? '' : `${seconds.toFixed(1)} s, `}${Math.round(bytes / 1024)} KB${i ? '' : `, ${demo.steps.length} steps`}`);
+        }
         if (unsteady.length) console.log(`  note     not steady, different when played again: ${unsteady.join(', ')}. ${STEADY}`);
       }
       return 0;
@@ -76,14 +87,6 @@ export async function main(argv: string[]): Promise<number> {
     return 2;
   }
 }
-
-/** The package folder, from src/ in the repo and from dist/src/ in the package. */
-function packageFolder(): string {
-  let folder = path.dirname(fileURLToPath(import.meta.url));
-  while (!existsSync(path.join(folder, 'package.json'))) folder = path.dirname(folder);
-  return folder;
-}
-const version = async () => JSON.parse(await fs.readFile(path.join(packageFolder(), 'package.json'), 'utf8')).version as string;
 
 async function init(folder: string): Promise<number> {
   if (existsSync(path.join(folder, 'demo.json'))) throw new SetupError(`${folder}/demo.json is already there`);

@@ -5,11 +5,12 @@ import path from 'node:path';
 import type { Page } from 'playwright-core';
 import { SetupError, type Demo } from './demo.ts';
 import { VideoWriter } from './ffmpeg.ts';
+import { convert } from './formats.ts';
 import { FPS, launchBrowser, play, StepError } from './player.ts';
 import { compare, Studio, type Box, type Difference } from './studio.ts';
 
 /** Written next to the pictures of a recording. */
-interface Recording { steps: string; video: string; sha256: string; browser: string; ci?: boolean; masked?: Record<string, Box[]> }
+interface Recording { steps: string; video: string; sha256: string; also?: Record<string, string>; browser: string; ci?: boolean; masked?: Record<string, Box[]> }
 export interface StepResult { step: string; state: 'same' | 'changed' | 'broken'; difference?: Difference; picture?: string; reason?: string }
 export interface CheckResult { lang: string; upToDate: boolean; notes: string[]; steps: StepResult[] }
 
@@ -26,21 +27,23 @@ async function recordings(demo: Demo, lang: string): Promise<string[]> {
   return ['win32', 'darwin', 'linux'].filter((platform) => names.includes(folderName(demo, lang, platform)));
 }
 
-export async function record(demo: Demo, lang: string): Promise<{ video: string; seconds: number; bytes: number; unsteady: string[] }> {
+export async function record(demo: Demo, lang: string): Promise<{ files: { file: string; bytes: number }[]; seconds: number; unsteady: string[] }> {
   const file = videoFile(demo, lang), poster = file.replace(/webm$/, 'png');
   const target = path.join(store(demo), folderName(demo, lang)), fresh = `${target}.new`;
   const partial = file.replace(/webm$/, 'new.webm');
   await fs.rm(fresh, { recursive: true, force: true });
   await fs.mkdir(fresh, { recursive: true });
   const browser = await launchBrowser();
-  const video = new VideoWriter(partial, FPS);
-  let size: number;
+  const video = new VideoWriter(partial, FPS, demo.also.length > 0);
+  const files: { file: string; bytes: number }[] = [];
   try {
     const studio = await Studio.open(browser, demo.size, demo.viewport, demo.steps.some((step) => step.caption));
     const cover = demo.steps.find((step) => step.poster) ?? demo.steps.at(-1);
     let picture: Buffer | undefined;
     await play(demo, lang, { studio, video, onShot: async (shot) => { if (shot.step === cover) picture = await shot.poster(); } });
     await video.finish();
+    const also: { file: string; data: Buffer }[] = [];
+    for (const format of demo.also) also.push({ file: file.replace(/webm$/, format), data: await convert(browser, format, video.kept, demo.size, FPS) });
     // The pictures come from a second play, without a video, which is what a check does. Taking the
     // frames of a video slows the steps down, on a slow machine by seconds, and a message that goes
     // away by itself would be gone in the pictures and still there in every check.
@@ -50,14 +53,15 @@ export async function record(demo: Demo, lang: string): Promise<{ video: string;
       if (shot.masked.length) masked[shot.step.name] = shot.masked;
     } });
     const bytes = await fs.readFile(partial);
-    const note: Recording = { steps: demo.hash, video: path.basename(file), sha256: sha256(bytes), browser: browser.version(), ci: inCi, masked };
+    const note: Recording = { steps: demo.hash, video: path.basename(file), sha256: sha256(bytes), also: Object.fromEntries(also.map(({ file, data }) => [path.basename(file), sha256(data)])), browser: browser.version(), ci: inCi, masked };
     await fs.writeFile(path.join(fresh, 'recording.json'), `${JSON.stringify(note, null, 2)}\n`);
     // Pictures taken on another system belong to the video that is replaced here.
     for (const platform of await recordings(demo, lang)) await fs.rm(path.join(store(demo), folderName(demo, lang, platform)), { recursive: true });
     await fs.rename(fresh, target);
     await fs.rename(partial, file);
     await fs.writeFile(poster, picture!);
-    size = bytes.length;
+    for (const { file, data } of also) await fs.writeFile(file, data);
+    files.push({ file, bytes: bytes.length }, ...also.map(({ file, data }) => ({ file, bytes: data.length })));
   } catch (error) {
     await video.abort();
     await fs.rm(fresh, { recursive: true, force: true });
@@ -69,7 +73,7 @@ export async function record(demo: Demo, lang: string): Promise<{ video: string;
   const pictures = await launchBrowser();
   try {
     const found = await compareSteps(demo, lang, again.folder, again.recording, await pictures.newPage());
-    return { video: file, seconds: video.frames / FPS, bytes: size, unsteady: found.filter((step) => step.state !== 'same').map((step) => step.step) };
+    return { files, seconds: video.frames / FPS, unsteady: found.filter((step) => step.state !== 'same').map((step) => step.step) };
   } finally { await pictures.close(); }
 }
 
@@ -89,9 +93,11 @@ export async function check(demo: Demo, lang: string): Promise<CheckResult> {
   const result: CheckResult = { lang, upToDate: true, notes: [], steps: [] };
   const outdated = (note: string) => { result.upToDate = false; result.notes.push(note); };
   if (recording.steps !== demo.hash) outdated(`${path.basename(demo.file)} was edited after the recording`);
-  const video = await fs.readFile(path.join(demo.dir, recording.video)).catch(() => null);
-  if (!video) result.notes.push(`${recording.video} is not here, so only the page was checked`);
-  else if (sha256(video) !== recording.sha256) outdated(`${recording.video} is not the video that was recorded with these pictures`);
+  for (const [name, expected] of Object.entries({ [recording.video]: recording.sha256, ...recording.also })) {
+    const video = await fs.readFile(path.join(demo.dir, name)).catch(() => null);
+    if (!video) result.notes.push(`${name} is not here, so only the page was checked`);
+    else if (sha256(video) !== expected) outdated(`${name} is not the video that was recorded with these pictures`);
+  }
 
   const browser = await launchBrowser();
   let plays: Found[][];

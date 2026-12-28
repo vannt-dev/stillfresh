@@ -23,6 +23,9 @@ export interface Step {
   hold: number;
 }
 export interface Size { width: number; height: number }
+/** What a video can be written as, next to the WebM file. */
+export const FORMATS = ['mp4', 'gif'] as const;
+export type Format = (typeof FORMATS)[number];
 export interface Demo {
   file: string;
   dir: string;
@@ -34,6 +37,8 @@ export interface Demo {
   viewport: Size;
   size: Size;
   mask: string[];
+  /** Formats to write next to the WebM file. */
+  also: Format[];
   /** Caption languages. One empty name when the captions are plain text. */
   langs: string[];
   steps: Step[];
@@ -44,7 +49,7 @@ export interface Demo {
 /** The demo file or the machine is not ready: nothing can be said about the video. */
 export class SetupError extends Error {}
 
-const DEMO_KEYS = ['$schema', 'name', 'page', 'root', 'url', 'extension', 'viewport', 'size', 'mask', 'steps'];
+const DEMO_KEYS = ['$schema', 'name', 'page', 'root', 'url', 'extension', 'viewport', 'size', 'also', 'mask', 'steps'];
 const STEP_KEYS: Record<string, 'string' | 'number' | 'boolean' | 'point' | 'caption'> = {
   name: 'string', caption: 'caption', goto: 'string', worker: 'string', move: 'string', click: 'string', at: 'point',
   type: 'string', press: 'string', scroll: 'string', waitFor: 'string', zoom: 'number', zoomOn: 'string',
@@ -70,12 +75,13 @@ export function parseDemo(text: string, file: string): Demo {
   try { raw = JSON.parse(text); } catch (error) { return fail(`not valid JSON (${(error as Error).message})`); }
   if (!isObject(raw)) return fail('must hold one JSON object');
   for (const key of Object.keys(raw)) if (!DEMO_KEYS.includes(key)) fail(`unknown key "${key}"`);
-  const { name, page, url, root, extension, mask = [], steps } = raw;
+  const { name, page, url, root, extension, also = [], mask = [], steps } = raw;
   if (typeof name !== 'string' || !/^[\w-]+$/.test(name)) return fail('"name" must be letters, digits, "-" or "_"; it names the video');
   if ((typeof page === 'string') === (typeof url === 'string')) fail('give either "page" (a file next to this one) or "url"');
   if (typeof url === 'string' && !/^https?:\/\//.test(url)) fail('"url" must start with http:// or https://');
   if (root !== undefined && (typeof root !== 'string' || url)) fail('"root" is the folder that holds "page"');
   if (extension !== undefined && typeof extension !== 'string') fail('"extension" must be the folder of an unpacked extension');
+  if (!Array.isArray(also) || also.some((format) => !FORMATS.includes(format))) fail(`"also" must be a list with ${FORMATS.map((format) => `"${format}"`).join(' or ')}; the WebM file is always written`);
   if (!Array.isArray(mask) || mask.some((m) => typeof m !== 'string')) fail('"mask" must be a list of selectors');
   if (!Array.isArray(steps) || !steps.length) return fail('"steps" must be a list with at least one step');
 
@@ -120,6 +126,7 @@ export function parseDemo(text: string, file: string): Demo {
     viewport: sizeOf(raw.viewport, { width: 1280, height: 720 }, 'viewport', fail),
     size: sizeOf(raw.size, { width: 1280, height: 720 }, 'size', fail),
     mask: mask as string[],
+    also: [...new Set(also as Format[])],
     langs: langs.length ? langs : [''],
     steps: (steps as Step[]).map((step) => ({ ...step, hold: step.hold ?? 1.5 })),
     hash: createHash('sha256').update(JSON.stringify(raw)).digest('hex'),

@@ -17,7 +17,7 @@
     "typecheck": "tsc --noEmit"
   },
   "engines": { "node": ">=22.18" },
-  "dependencies": { "playwright-core": "^1.66.1" },
+  "dependencies": { "gifenc": "1.0.3", "playwright-core": "1.66.1" },
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
@@ -25,6 +25,6 @@
     "lefthook": "^2.2.1",
     "typescript": "^7.0.2"
   },
-  "files": ["dist", "examples"],
+  "files": ["dist", "examples/orders/demo.json", "examples/orders/page.html", ".github/workflows/demo-video.yml"],
   "publishConfig": { "access": "public" }
 }
