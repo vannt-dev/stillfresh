@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { check, record, type CheckResult } from './commands.ts';
+import { check, record, STEADY, type CheckResult } from './commands.ts';
 import { loadDemo, SetupError, type Demo } from './demo.ts';
 import { StepError } from './player.ts';
 
@@ -50,8 +50,9 @@ export async function main(argv: string[]): Promise<number> {
     const langs = values.lang === undefined ? demo.langs : [values.lang];
     if (command === 'record') {
       for (const lang of langs) {
-        const { video, seconds, bytes } = await record(demo, lang);
+        const { video, seconds, bytes, unsteady } = await record(demo, lang);
         console.log(`${relative(video)}: ${seconds.toFixed(1)} s, ${Math.round(bytes / 1024)} KB, ${demo.steps.length} steps`);
+        if (unsteady.length) console.log(`  note     not steady, different when played again: ${unsteady.join(', ')}. ${STEADY}`);
       }
       return 0;
     }
