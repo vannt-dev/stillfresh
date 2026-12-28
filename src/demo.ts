@@ -128,7 +128,7 @@ export function parseDemo(text: string, file: string): Demo {
 
 export function loadDemo(file: string): Demo {
   let text: string;
-  try { text = fs.readFileSync(file, 'utf8'); } catch { throw new SetupError(`cannot read ${file}; "demokeeper init" makes a first one`); }
+  try { text = fs.readFileSync(file, 'utf8'); } catch { throw new SetupError(`cannot read ${file}; "stillfresh init" makes a first one`); }
   return parseDemo(text, file);
 }
 

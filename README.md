@@ -1,9 +1,9 @@
-# demokeeper
+# stillfresh
 
 Demo videos recorded from a steps file in your repo, and a check that says when they are out of date.
 
 A demo video goes stale without a sound: a button moves, a label changes, and the video on the
-landing page still shows last spring. demokeeper keeps the demo as a small JSON file. It plays the
+landing page still shows last spring. stillfresh keeps the demo as a small JSON file. It plays the
 steps in a real Chromium and writes the video, then plays them again to keep one picture per step.
 Later the check plays the same steps, compares the pictures, and names the steps that look different:
 
@@ -11,11 +11,11 @@ Later the check plays the same steps, compares the pictures, and names the steps
 region-snap (en)
   same     page
   same     start
-  CHANGED  lock the region: 0.35% of the picture, 567x39 at 392,113 -> demo/.demokeeper/changed/…
-  CHANGED  hide personal data: 0.43% of the picture, 575x39 at 384,113 -> demo/.demokeeper/changed/…
-  CHANGED  capture: 0.36% of the picture, 567x39 at 392,113 -> demo/.demokeeper/changed/…
+  CHANGED  lock the region: 0.35% of the picture, 567x39 at 392,113 -> demo/.stillfresh/changed/…
+  CHANGED  hide personal data: 0.43% of the picture, 575x39 at 384,113 -> demo/.stillfresh/changed/…
+  CHANGED  capture: 0.36% of the picture, 567x39 at 392,113 -> demo/.stillfresh/changed/…
   same     result
-  The video is out of date. Record it again: demokeeper record demo/demo.json
+  The video is out of date. Record it again: stillfresh record demo/demo.json
 ```
 
 That is a real run with the paths shortened: one toolbar button had been given its missing colour.
@@ -29,18 +29,18 @@ Not on npm yet. From a clone of this repo, with Node 22.18 or later:
 ```bash
 npm ci
 npm run browsers        # Chromium and a small ffmpeg, in Playwright's own folder
-npm link                # puts "demokeeper" on the PATH
+npm link                # puts "stillfresh" on the PATH
 ```
 
 Then, in your project:
 
 ```bash
-demokeeper init         # writes demo/demo.json and demo/page.html: a demo that works, to change
-demokeeper record       # writes demo/orders.webm and its poster demo/orders.png
-demokeeper check        # 0: up to date, 1: out of date, 2: cannot tell
+stillfresh init         # writes demo/demo.json and demo/page.html: a demo that works, to change
+stillfresh record       # writes demo/orders.webm and its poster demo/orders.png
+stillfresh check        # 0: up to date, 1: out of date, 2: cannot tell
 ```
 
-Commit the demo folder, `.demokeeper` included; those are the pictures the check compares with.
+Commit the demo folder, `.stillfresh` included; those are the pictures the check compares with.
 
 ## The demo file
 
@@ -88,7 +88,7 @@ JavaScript in the browser it plays in, so treat it like any other script of the 
 ## Extensions
 
 Nothing can press the button in Chrome's toolbar for you, and that click is what gives an extension
-the current tab (`activeTab`). demokeeper calls a function of the service worker instead, and loads a
+the current tab (`activeTab`). stillfresh calls a function of the service worker instead, and loads a
 temporary copy of the extension that may read every site. Your build is not changed. What a user has
 to click first is therefore not tested by a demo.
 

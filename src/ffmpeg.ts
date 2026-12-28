@@ -16,9 +16,9 @@ function browsersFolder(): string {
   return path.join(process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), '.cache'), 'ms-playwright');
 }
 
-/** DEMOKEEPER_FFMPEG, else the small ffmpeg that Playwright installs (it writes WebM). */
+/** STILLFRESH_FFMPEG, else the small ffmpeg that Playwright installs (it writes WebM). */
 export function findFfmpeg(): string {
-  if (process.env.DEMOKEEPER_FFMPEG) return process.env.DEMOKEEPER_FFMPEG;
+  if (process.env.STILLFRESH_FFMPEG) return process.env.STILLFRESH_FFMPEG;
   const folder = browsersFolder();
   const file = { win32: 'ffmpeg-win64.exe', darwin: 'ffmpeg-mac' }[process.platform as string] ?? 'ffmpeg-linux';
   const found = (fs.existsSync(folder) ? fs.readdirSync(folder) : [])

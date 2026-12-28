@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { loadDemo } from '../src/demo.ts';
 import { tempFolder } from './helpers.ts';
 
-const BIN = path.join(import.meta.dirname, '..', 'bin', 'demokeeper.ts');
+const BIN = path.join(import.meta.dirname, '..', 'bin', 'stillfresh.ts');
 const run = (cwd: string, ...args: string[]) => {
   const { status, stdout, stderr } = spawnSync(process.execPath, [BIN, ...args], { cwd, encoding: 'utf8' });
   return { status, stdout, stderr };

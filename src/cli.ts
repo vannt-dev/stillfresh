@@ -7,11 +7,11 @@ import { check, record, STEADY, type CheckResult } from './commands.ts';
 import { loadDemo, SetupError, type Demo } from './demo.ts';
 import { StepError } from './player.ts';
 
-const HELP = `demokeeper: demo videos from a steps file, and a check that says when they are out of date
+const HELP = `stillfresh: demo videos from a steps file, and a check that says when they are out of date
 
-  demokeeper init [folder]         write a first demo (page and steps) to change; default: demo
-  demokeeper record [demo.json]    play the steps, write the video, its poster and the pictures of the steps
-  demokeeper check [demo.json]     play the steps again and compare; no video is written
+  stillfresh init [folder]         write a first demo (page and steps) to change; default: demo
+  stillfresh record [demo.json]    play the steps, write the video, its poster and the pictures of the steps
+  stillfresh check [demo.json]     play the steps again and compare; no video is written
 
   --lang LANG    one caption language instead of all
   --json         check: print the result as JSON
@@ -29,7 +29,7 @@ function describe(demo: Demo, result: CheckResult): string {
     lines.push(state === 'same' ? `  same     ${step}` : `  ${state.toUpperCase()}  ${state === 'broken' ? ' ' : ''}${step}: ${share}${picture ? ` -> ${relative(picture)}` : ''}`);
   }
   for (const note of result.notes) lines.push(`  note     ${note}`);
-  lines.push(result.upToDate ? '  The video is up to date.' : `  The video is out of date. Record it again: demokeeper record ${relative(demo.file)}`);
+  lines.push(result.upToDate ? '  The video is up to date.' : `  The video is out of date. Record it again: stillfresh record ${relative(demo.file)}`);
   return lines.join('\n');
 }
 
@@ -43,7 +43,7 @@ export async function main(argv: string[]): Promise<number> {
     if (values.help || !command) { console.log(HELP); return values.help ? 0 : 2; }
     if (extra.length) throw new SetupError(`one demo at a time; not expected: ${extra.join(' ')}`);
     if (command === 'init') return await init(target ?? 'demo');
-    if (command !== 'record' && command !== 'check') throw new SetupError(`unknown command "${command}"; see demokeeper --help`);
+    if (command !== 'record' && command !== 'check') throw new SetupError(`unknown command "${command}"; see stillfresh --help`);
 
     const demo = loadDemo(target ?? path.join('demo', 'demo.json'));
     if (values.lang !== undefined && !demo.langs.includes(values.lang)) throw new SetupError(`no captions in "${values.lang}"; the demo has: ${demo.langs.join(', ') || 'one language'}`);
@@ -70,8 +70,8 @@ export async function main(argv: string[]): Promise<number> {
     if (values.json) console.log(JSON.stringify(results, null, 2));
     return results.every((result) => result.upToDate) ? 0 : 1;
   } catch (error) {
-    if (error instanceof StepError) console.error(`demokeeper: step "${error.step.name}": ${error.message}`);
-    else if (error instanceof SetupError || (error as NodeJS.ErrnoException).code?.startsWith('ERR_PARSE_ARGS')) console.error(`demokeeper: ${(error as Error).message}`);
+    if (error instanceof StepError) console.error(`stillfresh: step "${error.step.name}": ${error.message}`);
+    else if (error instanceof SetupError || (error as NodeJS.ErrnoException).code?.startsWith('ERR_PARSE_ARGS')) console.error(`stillfresh: ${(error as Error).message}`);
     else console.error(error);
     return 2;
   }
@@ -89,7 +89,7 @@ async function init(folder: string): Promise<number> {
   if (existsSync(path.join(folder, 'demo.json'))) throw new SetupError(`${folder}/demo.json is already there`);
   await fs.mkdir(folder, { recursive: true });
   for (const name of ['demo.json', 'page.html']) await fs.copyFile(path.join(packageFolder(), 'examples', 'orders', name), path.join(folder, name), fs.constants.COPYFILE_EXCL);
-  await fs.writeFile(path.join(folder, '.gitignore'), '.demokeeper/changed/\n', { flag: 'a' });
-  console.log(`Wrote ${folder}/demo.json and ${folder}/page.html. Next: demokeeper record ${folder}/demo.json`);
+  await fs.writeFile(path.join(folder, '.gitignore'), '.stillfresh/changed/\n', { flag: 'a' });
+  console.log(`Wrote ${folder}/demo.json and ${folder}/page.html. Next: stillfresh record ${folder}/demo.json`);
   return 0;
 }

@@ -8,15 +8,15 @@ import { findFfmpeg } from '../src/ffmpeg.ts';
 
 export const FIXTURES = path.join(import.meta.dirname, 'fixtures');
 
-/** Why the browser tests cannot run here, or false. CI sets DEMOKEEPER_BROWSER=1: there they must run. */
+/** Why the browser tests cannot run here, or false. CI sets STILLFRESH_BROWSER=1: there they must run. */
 export const noBrowser = (() => {
-  if (process.env.DEMOKEEPER_BROWSER === '1') return false;
+  if (process.env.STILLFRESH_BROWSER === '1') return false;
   try { findFfmpeg(); } catch { return 'no ffmpeg: npm run browsers'; }
   return fs.existsSync(chromium.executablePath()) ? false : 'no browser: npm run browsers';
 })();
 
 export function tempFolder(t: TestContext): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'demokeeper-test-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stillfresh-test-'));
   t.after(() => fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
   return folder;
 }
