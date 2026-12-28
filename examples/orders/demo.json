@@ -1,0 +1,11 @@
+{
+  "name": "orders",
+  "page": "page.html",
+  "steps": [
+    { "name": "orders", "caption": "Every order on one page", "hold": 1.6 },
+    { "name": "search", "click": "#search", "type": "jamie", "caption": "Type a name to find one", "hold": 1.2 },
+    { "name": "refund", "click": "#order-1042 button", "waitFor": "dialog[open]", "zoom": 1.5, "zoomOn": "dialog", "caption": "Refund it", "hold": 1.4 },
+    { "name": "confirm", "click": "#confirm", "waitFor": ".refunded", "caption": "The order says so at once", "hold": 2.5 },
+    { "name": "done", "move": ".refunded", "caption": "Done in three clicks", "poster": true, "hold": 1.6 }
+  ]
+}
