@@ -55,7 +55,7 @@ export async function record(demo: Demo, lang: string): Promise<{ video: string;
     await fs.writeFile(poster, picture!);
     return { video: file, seconds: video.frames / FPS, bytes: bytes.length };
   } catch (error) {
-    video.abort();
+    await video.abort();
     await fs.rm(fresh, { recursive: true, force: true });
     await fs.rm(partial, { force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
     throw error;
