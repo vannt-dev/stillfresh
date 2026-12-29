@@ -1,6 +1,6 @@
 {
   "name": "@vannt-dev/stillfresh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Demo videos recorded from a steps file in your repo, and a check that says when they are out of date",
   "license": "MIT",
   "author": "Van Nguyen (https://github.com/vannt-dev)",

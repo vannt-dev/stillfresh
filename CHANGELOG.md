@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/vannt-dev/stillfresh/compare/v0.1.0...v0.1.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **player:** show an extension in the language of the demo on macOS ([#6](https://github.com/vannt-dev/stillfresh/issues/6)) ([b228a37](https://github.com/vannt-dev/stillfresh/commit/b228a378154243608189aab176ef4b02bc9530f6))
+
 ## 0.1.0 (2026-12-29)
 
 
