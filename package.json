@@ -13,7 +13,7 @@
     "build": "tsc -p tsconfig.build.json",
     "prepare": "npm run build",
     "browsers": "playwright-core install --no-shell chromium ffmpeg",
-    "test": "node --test \"test/*.test.ts\"",
+    "test": "node --test --test-concurrency=3 \"test/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
   "engines": { "node": ">=22.18" },
