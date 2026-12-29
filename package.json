@@ -5,6 +5,7 @@
   "license": "MIT",
   "author": "Van Nguyen (https://github.com/vannt-dev)",
   "repository": { "type": "git", "url": "git+https://github.com/vannt-dev/stillfresh.git" },
+  "homepage": "https://github.com/vannt-dev/stillfresh#readme",
   "bugs": { "url": "https://github.com/vannt-dev/stillfresh/issues" },
   "keywords": ["demo", "video", "screen-recording", "chrome-extension", "playwright", "visual-regression", "cli"],
   "type": "module",

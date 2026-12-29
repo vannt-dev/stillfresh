@@ -28,11 +28,10 @@ It works for web pages and for unpacked Chrome extensions, in one or more captio
 
 ## Start
 
-Not on npm yet. From a clone of this repo, with Node 22.18 or later:
+With Node 22.18 or later:
 
 ```bash
-npm ci
-npm link                # puts "stillfresh" on the PATH
+npm install --global @vannt-dev/stillfresh
 stillfresh browsers     # Chromium and a small ffmpeg, in Playwright's own folder
 ```
 
@@ -145,6 +144,14 @@ On another operating system the check does not compare at all; it stops with exi
   one, such as a 3D scene, plays slowly.
 - Colours may be 12 of 255 off per channel before a pixel counts as different.
 - A newer Chromium can draw text a little differently. The check then says that the version changed.
+
+## Development
+
+```bash
+npm ci
+npm run browsers
+npm test                # tests that play a demo are skipped when there is no browser
+```
 
 ## License
 
