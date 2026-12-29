@@ -1,0 +1,11 @@
+{
+  "steps": "ada12a10a0d56ddf08d8f10a189175f5bc6e78af7d513aedc0598fdceee4765f",
+  "video": "orders.webm",
+  "sha256": "fe7b698cf7b7c2483179dd5ddd9d0f40afb1df3ed1bee7e832e585f0eaf9bf85",
+  "also": {
+    "orders.gif": "d9ae4f919e4661a0c51883b2dd21c8bd8fe71ff9d00eeb9a064401a778256f20"
+  },
+  "browser": "161.0.8219.4",
+  "ci": true,
+  "masked": {}
+}
