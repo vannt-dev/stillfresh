@@ -17,9 +17,13 @@ env:
 jobs:
   play:
     # Systems draw text differently, so the video is recorded and checked on this one, and not on
-    # "latest", which changes by itself. After a change here, record again.
+    # "latest", which changes by itself. After a change here, record again. An Ubuntu runner has few
+    # fonts: when symbols of the page come out as empty boxes, take windows-2025.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,7 +79,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           FROM: ${{ github.ref_name }}
-          BRANCH: demo-video/${{ github.ref_name }}
+          BRANCH: demo-video/${{ github.run_number }}
         run: |
           if [ ! -s "$RUNNER_TEMP/demo.patch" ]; then
             echo "The video is the same as the one on \`$FROM\`." >> "$GITHUB_STEP_SUMMARY"
@@ -84,5 +88,5 @@ jobs:
           git apply --index "$RUNNER_TEMP/demo.patch"
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet -m 'docs: record the demo video again'
           gh auth setup-git
-          git push --force origin "HEAD:refs/heads/$BRANCH"
+          git push origin "HEAD:refs/heads/$BRANCH"
           echo "[Open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$FROM...$BRANCH?expand=1) with the new video." >> "$GITHUB_STEP_SUMMARY"

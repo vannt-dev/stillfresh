@@ -94,7 +94,7 @@ describe('a recorded page', { skip: noBrowser }, () => {
       fs.writeFileSync(note, JSON.stringify({ ...recording, ci: !recording.ci }));
       const result = await states(folder);
       assert.deepEqual([result.upToDate, result.states], [false, same]);
-      assert.match(result.notes.join('\n'), /demo\.json was edited after the recording[^]*shop\.webm is not the video[^]*shop\.gif is not the video[^]*record it where it is checked/);
+      assert.match(result.notes.join('\n'), /demo\.json was edited after the recording[^]*shop\.webm is not the video[^]*shop\.gif is not the video[^]*a difference may come from that/);
     });
 
     test('a video kept elsewhere is noted and does not fail the check', async () => {

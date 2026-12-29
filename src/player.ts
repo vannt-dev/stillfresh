@@ -57,7 +57,11 @@ export async function play(demo: Demo, lang: string, { studio, video, onShot }: 
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'stillfresh-'));
   const closing: (() => Promise<unknown>)[] = [() => fs.rm(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {})];
   try {
-    const args: string[] = lang ? [`--lang=${lang}`] : [];
+    // Drawn by Chromium's own software renderer on every machine. Left to choose, a machine without a
+    // graphics card, which a CI runner is, draws a CSS blur at this density with the sharp text on top.
+    // The canvases of a page stay out of that renderer: it loses detail when it scales one down, and
+    // the mosaic over a text gets colours that no visitor of the page sees.
+    const args: string[] = ['--use-angle=swiftshader', '--disable-accelerated-2d-canvas', ...(lang ? [`--lang=${lang}`] : [])];
     if (demo.extension) {
       const copy = await copyExtension(demo.extension, path.join(temp, 'extension'));
       args.push(`--disable-extensions-except=${copy}`, `--load-extension=${copy}`);
