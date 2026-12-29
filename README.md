@@ -101,6 +101,9 @@ the current tab (`activeTab`). stillfresh calls a function of the service worker
 temporary copy of the extension that may read every site. Your build is not changed. What a user has
 to click first is therefore not tested by a demo.
 
+On macOS the copy also keeps only the texts in the language of the captions, because Chromium takes its
+language from the system there.
+
 ## Checking in CI
 
 ```bash

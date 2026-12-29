@@ -30,14 +30,26 @@ const browserError = (error: unknown) =>
  * extension the current tab (activeTab), and automation cannot press that button. Only the copy in
  * the temporary folder is changed, and only this browser with its empty profile loads it.
  */
-async function copyExtension(from: string, to: string): Promise<string> {
+async function copyExtension(from: string, to: string, lang: string): Promise<string> {
   if (!existsSync(path.join(from, 'manifest.json'))) throw new SetupError(`no manifest.json in ${from}; build the extension first`);
   await fs.cp(from, to, { recursive: true });
   const file = path.join(to, 'manifest.json');
   const manifest = JSON.parse(await fs.readFile(file, 'utf8'));
   manifest.host_permissions = ['<all_urls>'];
   await fs.writeFile(file, JSON.stringify(manifest));
+  // Chromium on macOS speaks the language of the system, whatever --lang says.
+  if (process.platform === 'darwin' && lang && manifest.default_locale) await speakOnly(to, manifest.default_locale, lang);
   return to;
+}
+
+/** Leaves an extension one language to speak: `lang`, with the default for what is not translated. */
+export async function speakOnly(extension: string, byDefault: string, lang: string): Promise<void> {
+  const locales = path.join(extension, '_locales');
+  const texts = (locale: string) => fs.readFile(path.join(locales, locale, 'messages.json'), 'utf8').then(JSON.parse, () => ({}));
+  const messages = { ...await texts(byDefault), ...await texts(lang.split('-')[0]!), ...await texts(lang.replace('-', '_')) };
+  await fs.rm(locales, { recursive: true });
+  await fs.mkdir(path.join(locales, byDefault), { recursive: true });
+  await fs.writeFile(path.join(locales, byDefault, 'messages.json'), JSON.stringify(messages));
 }
 
 export interface Shot { step: Step; index: number; png: Buffer; masked: Box[]; poster: () => Promise<Buffer> }
@@ -63,7 +75,7 @@ export async function play(demo: Demo, lang: string, { studio, video, onShot }: 
     // the mosaic over a text gets colours that no visitor of the page sees.
     const args: string[] = ['--use-angle=swiftshader', '--disable-accelerated-2d-canvas', ...(lang ? [`--lang=${lang}`] : [])];
     if (demo.extension) {
-      const copy = await copyExtension(demo.extension, path.join(temp, 'extension'));
+      const copy = await copyExtension(demo.extension, path.join(temp, 'extension'), lang);
       args.push(`--disable-extensions-except=${copy}`, `--load-extension=${copy}`);
     }
     let origin = '';
