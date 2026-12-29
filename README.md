@@ -137,7 +137,8 @@ On another operating system the check does not compare at all; it stops with exi
   by itself is therefore seen for a shorter time in the video.
 - A page that changes by itself can look different from one play to the next. The check plays the steps
   a second time before it reports one, and `record` plays them once more and names the steps that are
-  not steady. That makes a recording take about three times as long as the demo.
+  not steady. A recording therefore takes several times as long as the demo, and longest on a runner: 13
+  seconds of region-snap in two languages took 7 minutes on Windows.
 - During `hold` the video shows a still frame, so an animation on the page does not play there.
 - The check compares pictures, not videos: it does not see a change between two steps.
 - Pages are drawn without the graphics card, so that every machine draws them alike. A page that needs

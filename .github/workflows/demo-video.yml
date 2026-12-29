@@ -20,7 +20,7 @@ jobs:
     # "latest", which changes by itself. After a change here, record again. An Ubuntu runner has few
     # fonts: when symbols of the page come out as empty boxes, take windows-2025.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
