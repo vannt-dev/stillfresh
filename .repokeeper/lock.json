@@ -63,7 +63,7 @@
     {
       "id": "file:.github/ISSUE_TEMPLATE/config.yml",
       "module": "health",
-      "hash": "71e9a0a6af2f42f9a10adaba563f1bf6e1b49f4299ef145b0df0b32cd9c6dcaa",
+      "hash": "5f7a91bf2bad5ede185d6a15b491f7ed7b7a06a00609f3e1dd4afe42fae0c996",
       "target": {
         "kind": "file",
         "path": ".github/ISSUE_TEMPLATE/config.yml"
@@ -133,9 +133,18 @@
       }
     },
     {
+      "id": "file:release-please-config.json",
+      "module": "release",
+      "hash": "dc57f64e68539030949884655c6339a7dbaaac16a2f15949a0645369b7afafd1",
+      "target": {
+        "kind": "file",
+        "path": "release-please-config.json"
+      }
+    },
+    {
       "id": "file:SECURITY.md",
       "module": "health",
-      "hash": "ef6993dec5a781dabba1531c5af30ebf126a51ef8df99907ed6dba078df709c5",
+      "hash": "f9dc58f04b9e6aff1333e11c774bb028950a3d47d1f628bfce16d3ca24783647",
       "target": {
         "kind": "file",
         "path": "SECURITY.md"
@@ -181,6 +190,15 @@
       }
     },
     {
+      "id": "seed:.release-please-manifest.json",
+      "module": "release",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "target": {
+        "kind": "seed",
+        "path": ".release-please-manifest.json"
+      }
+    },
+    {
       "id": "yaml:.github/workflows/ci.yml#[\"concurrency\"]",
       "module": "ci",
       "hash": "1f382fb1b73ab99e2883b98aae10e56692a59ccaaa72d990ff8fdae435f46cd6",
@@ -221,26 +239,13 @@
     {
       "id": "yaml:.github/workflows/ci.yml#[\"jobs\",\"node\"]",
       "module": "ci",
-      "hash": "9d28b578736216adc15155496eefb67d61e55885c65637ead218e59624d07c47",
+      "hash": "ca3a4d6e825665730346de06b07b093d02d4232eb76f964d9f2735977952cb20",
       "target": {
         "kind": "yaml",
         "path": ".github/workflows/ci.yml",
         "keyPath": [
           "jobs",
           "node"
-        ]
-      }
-    },
-    {
-      "id": "yaml:.github/workflows/ci.yml#[\"jobs\",\"result\"]",
-      "module": "ci",
-      "hash": "8f3ab85a032a961e380c6e4b424bf2ec872127c9fb3b7f3f772343bc0a6a61f8",
-      "target": {
-        "kind": "yaml",
-        "path": ".github/workflows/ci.yml",
-        "keyPath": [
-          "jobs",
-          "result"
         ]
       }
     },
@@ -275,6 +280,81 @@
       "target": {
         "kind": "yaml",
         "path": ".github/workflows/ci.yml",
+        "keyPath": [
+          "permissions"
+        ]
+      }
+    },
+    {
+      "id": "yaml:.github/workflows/release.yml#[\"jobs\",\"publish\"]",
+      "module": "publish",
+      "hash": "c2ce0ff2a3e3ce8aead270132ee5714f42f484e4d425ca4563b6499d36daa7b6",
+      "target": {
+        "kind": "yaml",
+        "path": ".github/workflows/release.yml",
+        "keyPath": [
+          "jobs",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "yaml:.github/workflows/release.yml#[\"jobs\",\"release-pr-ci\"]",
+      "module": "release",
+      "hash": "1117dc1426767dd5b489d7f4530702c6e3c3cbc0d543253b6fc078a1de94f980",
+      "target": {
+        "kind": "yaml",
+        "path": ".github/workflows/release.yml",
+        "keyPath": [
+          "jobs",
+          "release-pr-ci"
+        ]
+      }
+    },
+    {
+      "id": "yaml:.github/workflows/release.yml#[\"jobs\",\"release\"]",
+      "module": "release",
+      "hash": "d9d3e2b53d26b4f213a4d65c92b89d9b403f4f4dd166fa0c2c23689cb32b503d",
+      "target": {
+        "kind": "yaml",
+        "path": ".github/workflows/release.yml",
+        "keyPath": [
+          "jobs",
+          "release"
+        ]
+      }
+    },
+    {
+      "id": "yaml:.github/workflows/release.yml#[\"name\"]",
+      "module": "release",
+      "hash": "847dbd914599c4e12e39663e80a07a220b686f10c6d24132ba1c964980541456",
+      "target": {
+        "kind": "yaml",
+        "path": ".github/workflows/release.yml",
+        "keyPath": [
+          "name"
+        ]
+      }
+    },
+    {
+      "id": "yaml:.github/workflows/release.yml#[\"on\"]",
+      "module": "release",
+      "hash": "267be596aeb7c5d63efe681cb810b9fca6a33623ce5d4ef7b4666d82a61b2b07",
+      "target": {
+        "kind": "yaml",
+        "path": ".github/workflows/release.yml",
+        "keyPath": [
+          "on"
+        ]
+      }
+    },
+    {
+      "id": "yaml:.github/workflows/release.yml#[\"permissions\"]",
+      "module": "release",
+      "hash": "d8d6aceb1abc41990618a503082c3badcca8897feee0976f222af5b74e30bec2",
+      "target": {
+        "kind": "yaml",
+        "path": ".github/workflows/release.yml",
         "keyPath": [
           "permissions"
         ]

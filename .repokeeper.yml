@@ -9,8 +9,8 @@ modules:
   commits: true
   hooks: true
   ci: true
-  release: false
-  publish: false
+  release: true
+  publish: true
   deps: true
   gitignore: true
   drift: false
@@ -28,6 +28,7 @@ stack_options:
     os:
       - ubuntu-latest
       - windows-latest
+      - macos-latest
     versions:
       - "22.18"
       - "24"
