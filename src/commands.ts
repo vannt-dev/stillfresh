@@ -105,7 +105,7 @@ export async function check(demo: Demo, lang: string): Promise<CheckResult> {
     if (browser.version() !== recording.browser) result.notes.push(`recorded with Chromium ${recording.browser}, checked with ${browser.version()}: a difference may come from that`);
     if (recording.ci !== undefined && recording.ci !== inCi) {
       const [there, here] = inCi ? ['on a computer', 'in CI'] : ['in CI', 'on a computer'];
-      result.notes.push(`recorded ${there}, checked ${here}: these draw a page a little differently, so record it where it is checked`);
+      result.notes.push(`recorded ${there}, checked ${here}: a difference may come from that, such as from other fonts`);
     }
     const page = await browser.newPage();
     plays = [await compareSteps(demo, lang, folder, recording, page)];

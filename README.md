@@ -2,6 +2,10 @@
 
 Demo videos recorded from a steps file in your repo, and a check that says when they are out of date.
 
+![A recorded demo: an order is found by name and refunded, with a caption below each step](examples/orders/orders.gif)
+
+That is [this file](examples/orders/demo.json), played and recorded on a GitHub runner.
+
 A demo video goes stale without a sound: a button moves, a label changes, and the video on the
 landing page still shows last spring. stillfresh keeps the demo as a small JSON file. It plays the
 steps in a real Chromium and writes the video, then plays them again to keep one picture per step.
@@ -114,15 +118,15 @@ applies the recorded files.
 An Ubuntu runner has few fonts. If symbols of your page come out as empty boxes in the video, change
 `runs-on` to `windows-2025`; the rest of the workflow works there too.
 
-Record the video where it is checked, so also the first one: the workflow does both on one system.
-Computers draw the same page a little differently, even with the same system. This is what the
-example of this repo gave on 28 December 2026:
+Record the video on the system where it is checked. A computer and a runner with the same system draw
+a page alike, as long as they have the same fonts. This is what the example of this repo gave on 28 and
+29 December 2026:
 
 | Recorded on | Checked on | Result |
 | --- | --- | --- |
 | a GitHub Ubuntu runner | two other Ubuntu runners | up to date, both |
 | a GitHub Windows runner | two other Windows runners | up to date, both |
-| a Windows 11 laptop | a GitHub Windows runner | 4 of 5 steps reported, 0.01% of the picture each |
+| a Windows 11 laptop | two GitHub Windows runners | up to date, both |
 
 On another operating system the check does not compare at all; it stops with exit code 2.
 
@@ -136,6 +140,8 @@ On another operating system the check does not compare at all; it stops with exi
   not steady. That makes a recording take about three times as long as the demo.
 - During `hold` the video shows a still frame, so an animation on the page does not play there.
 - The check compares pictures, not videos: it does not see a change between two steps.
+- Pages are drawn without the graphics card, so that every machine draws them alike. A page that needs
+  one, such as a 3D scene, plays slowly.
 - Colours may be 12 of 255 off per channel before a pixel counts as different.
 - A newer Chromium can draw text a little differently. The check then says that the version changed.
 

@@ -25,15 +25,16 @@ test('a blur and a mosaic on the page are the same in the video', { skip: noBrow
   const browser = await launchBrowser();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  const { contrast, mosaic } = await page.evaluate(async (data) => {
+  const { edge, mosaic } = await page.evaluate(async (data) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
     const g = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
     g.drawImage(image, 0, 0);
-    const red = g.getImageData(60, 46, 340, 28).data.filter((_, i) => i % 4 === 0);
-    return { contrast: Math.max(...red) - Math.min(...red), mosaic: g.getImageData(110, 220, 1, 1).data[0]! };
+    // Letters have edges: two points near each other that differ. What is left of a blurred text has none.
+    const width = 340, red = g.getImageData(60, 46, width, 28).data.filter((_, i) => i % 4 === 0);
+    return { edge: Math.max(...red.map((value, i) => (i % width < 2 ? 0 : Math.abs(value - red[i - 2]!)))), mosaic: g.getImageData(110, 220, 1, 1).data[0]! };
   }, poster);
-  assert.ok(contrast < 35, `the text stands out by ${contrast} of 255`);
+  assert.ok(edge < 12, `the covered text has an edge of ${edge} of 255; 3 is a blur, 34 can be read`);
   assert.ok(mosaic > 170 && mosaic < 235, `the mosaic is ${mosaic} of 255, and the lines are 200 on average`);
 });
