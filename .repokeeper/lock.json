@@ -239,7 +239,7 @@
     {
       "id": "yaml:.github/workflows/ci.yml#[\"jobs\",\"node\"]",
       "module": "ci",
-      "hash": "ca3a4d6e825665730346de06b07b093d02d4232eb76f964d9f2735977952cb20",
+      "hash": "9d28b578736216adc15155496eefb67d61e55885c65637ead218e59624d07c47",
       "target": {
         "kind": "yaml",
         "path": ".github/workflows/ci.yml",

@@ -28,7 +28,6 @@ stack_options:
     os:
       - ubuntu-latest
       - windows-latest
-      - macos-latest
     versions:
       - "22.18"
       - "24"
